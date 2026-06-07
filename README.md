@@ -2,6 +2,43 @@
 
 A comprehensive data-driven performance tracking system for monitoring 450+ students across multiple course sections with early-warning logic for at-risk student cohorts.
 
+## ⚡ Quick Start
+
+### Prerequisites
+- Python 3.9+
+- Node.js 18+
+- PostgreSQL 12+
+
+### Windows Users
+1. **Install dependencies**: `install-dependencies.bat`
+2. **Create PostgreSQL database**: `createdb mtsu_student_analytics`
+3. **In one terminal - Backend**: `start-backend.bat`
+4. **In another terminal - Frontend**: `start-frontend.bat`
+5. **Open**: http://localhost:3000
+
+### macOS/Linux Users
+```bash
+# Install dependencies
+cd backend && python -m pip install -r requirements.txt && cd ..
+cd frontend && npm install && cd ..
+
+# Create database
+createdb mtsu_student_analytics
+
+# Terminal 1 - Backend
+cd backend && python run.py
+
+# Terminal 2 - Frontend
+cd frontend && npm start
+
+# Open browser
+open http://localhost:3000
+```
+
+**For detailed setup instructions**, see [DEVELOPMENT.md](DEVELOPMENT.md)
+
+---
+
 ## Project Overview
 
 This application provides:
