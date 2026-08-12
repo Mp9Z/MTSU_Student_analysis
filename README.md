@@ -1,222 +1,104 @@
-# MTSU Student Analytics & At-Risk Detection Dashboard
+# 📊 Student Performance Analysis: Improving Retention & Early Intervention
 
-A comprehensive data-driven performance tracking system for monitoring 450+ students across multiple course sections with early-warning logic for at-risk student cohorts.
+<div align="center">
 
-## ⚡ Quick Start
+[![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB.svg)](https://www.python.org/)
+[![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-150458.svg?logo=pandas)](https://pandas.pydata.org/)
+[![React](https://img.shields.io/badge/React-18-20232A.svg?logo=react)](https://react.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-12%2B-336791.svg?logo=postgresql)](https://www.postgresql.org/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-### Prerequisites
-- Python 3.9+
-- Node.js 18+
-- PostgreSQL 12+
+</div>
 
-### Windows Users
-1. **Install dependencies**: `install-dependencies.bat`
-2. **Create PostgreSQL database**: `createdb mtsu_student_analytics`
-3. **In one terminal - Backend**: `start-backend.bat`
-4. **In another terminal - Frontend**: `start-frontend.bat`
-5. **Open**: http://localhost:3000
+### 📋 Project
+Objective
+The goal of this project was to analyze academic performance data for 450+ students to identify at-risk students, understand attendance and grade patterns, and improve intervention strategies before performance declines.
 
-### macOS/Linux Users
+### 💡 Business Context
+The university had a large academic dataset spread across multiple course sections, terms, and student cohorts. The main challenge was to clean the data, detect patterns, and build a clear dashboard to understand which students needed support most urgently. This helps faculty and advisors act earlier instead of reacting too late.
+
+### 🛠️ Tools & Techniques
+* Python (Pandas, NumPy): Used for data cleaning, feature engineering, and performance analysis.
+* PostgreSQL & SQL: Used to organize student, course, and attendance records for structured analysis.
+* Excel / CSV Data Review: Used to validate raw academic data and identify inconsistencies.
+* React + Recharts: Used to build an interactive dashboard for KPI tracking and risk visualization.
+* Statistical Analysis: Used to evaluate GPA, attendance, assignment completion, and failing-grade patterns.
+
+### 📊 Key Insights & Recommendations
+* GPA and attendance are the strongest signals of academic risk, especially when they fall below expected thresholds.
+* Students with repeated missing assignments and low recent assessment scores show a clear pattern of decline.
+* Risk is concentrated in a subset of course sections and student groups, making early intervention more effective.
+* Recommendation: prioritize students with both low attendance and weak recent grades for advisor outreach and academic support.
+* Recommendation: focus interventions on the course sections with the highest number of at-risk students rather than treating every student the same.
+* Recommendation: use the dashboard to monitor trends weekly so support can be triggered before students fall further behind.
+
+### 📈 Dashboard Highlights
+* Total students and active enrollment overview
+* Average GPA and attendance tracking
+* At-risk student counts by level
+* Grade and assignment completion trends
+* Student-level performance summaries
+* Early-warning indicators for academic intervention
+
+### 🧩 Project Structure
+```text
+MTSU_Student_analysis/
+├── backend/
+│   ├── app/
+│   ├── requirements.txt
+│   ├── run.py
+│   ├── seed.py
+│   └── setup_db.py
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   └── tsconfig.json
+├── data/
+├── docs/
+├── .github/
+├── README.md
+├── DEVELOPMENT.md
+├── DEPLOYMENT.md
+├── PROJECT_SUMMARY.md
+├── FILES_GUIDE.md
+├── QUICK_START.md
+├── install-dependencies.bat
+├── start-backend.bat
+├── start-frontend.bat
+├── START_DASHBOARD.bat
+├── DASHBOARD_CONTROL_PANEL.html
+├── examine_data.py
+├── examine_sheets.py
+├── setup.py
+├── LICENSE
+└── .gitignore
+```
+
+### 🚀 Quick Start
 ```bash
 # Install dependencies
-cd backend && python -m pip install -r requirements.txt && cd ..
-cd frontend && npm install && cd ..
+install-dependencies.bat
 
-# Create database
-createdb mtsu_student_analytics
-
-# Terminal 1 - Backend
-cd backend && python run.py
-
-# Terminal 2 - Frontend
-cd frontend && npm start
-
-# Open browser
-open http://localhost:3000
-```
-
-**For detailed setup instructions**, see [DEVELOPMENT.md](DEVELOPMENT.md)
-
----
-
-## Project Overview
-
-This application provides:
-- **KPI Framework**: Track assignment completion, grade trends, and attendance patterns
-- **Early-Warning System**: Identify at-risk students using ML-like drift detection
-- **Automated Dashboards**: Real-time reporting and intervention tracking
-- **Data Integrity**: Strict version control and reproducibility standards for academic data
-
-## Tech Stack
-
-### Backend
-- Python 3.9+
-- Flask REST API
-- PostgreSQL
-- SQLAlchemy ORM
-- Pandas & NumPy for data processing
-
-### Frontend
-- React 18 with TypeScript
-- Recharts for data visualization
-- Tailwind CSS for styling
-- Axios for API communication
-
-## Project Structure
-
-```
-MTSU_Student_analysis/
-├── backend/                 # Flask API
-│   ├── app/
-│   │   ├── models/         # Database models
-│   │   ├── routes/         # API endpoints
-│   │   ├── utils/          # Utilities (risk detection, data processing)
-│   │   └── __init__.py     # App factory
-│   ├── requirements.txt     # Python dependencies
-│   └── run.py              # Entry point
-├── frontend/               # React app
-│   ├── src/
-│   │   ├── components/     # Reusable UI components
-│   │   ├── pages/          # Page components
-│   │   ├── utils/          # Utilities (API calls)
-│   │   └── App.tsx         # Main app
-│   ├── package.json        # NPM dependencies
-│   └── public/             # Static assets
-├── data/                   # Sample data and datasets
-├── docs/                   # Documentation
-└── .github/                # GitHub workflows and configs
-```
-
-## Getting Started
-
-### Prerequisites
-- Python 3.9+
-- Node.js 18+
-- PostgreSQL 12+
-
-### Backend Setup
-
-1. Navigate to the backend directory:
-   ```bash
-   cd backend
-   ```
-
-2. Create a virtual environment:
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
-
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. Set up environment variables:
-   ```bash
-   cp .env.example .env
-   # Edit .env with your database credentials
-   ```
-
-5. Run the development server:
-   ```bash
-   python run.py
-   ```
-
-The API will be available at `http://localhost:5000/api`
-
-### Frontend Setup
-
-1. Navigate to the frontend directory:
-   ```bash
-   cd frontend
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Set up environment variables:
-   ```bash
-   cp .env.example .env.local
-   ```
-
-4. Start the development server:
-   ```bash
-   npm start
-   ```
-
-The dashboard will be available at `http://localhost:3000`
-
-## API Endpoints
-
-### Students
-- `GET /api/students` - Get all students
-- `GET /api/students/<id>` - Get student details
-- `POST /api/students` - Create a new student
-
-### Dashboard
-- `GET /api/dashboard/kpis` - Get key performance indicators
-- `GET /api/dashboard/at-risk-students` - Get at-risk students
-- `GET /api/dashboard/attendance-summary` - Get attendance statistics
-
-### Risk Assessment
-- `POST /api/risk-assessment/calculate` - Calculate student risk level
-
-## Key Features
-
-### KPI Tracking
-- Total students and active enrollment
-- Average GPA monitoring
-- At-risk student counts (high/medium/low)
-- Attendance rates and trends
-
-### Risk Detection Algorithm
-The system flags students as at-risk based on:
-1. **GPA Threshold** - Below 2.0
-2. **Attendance Rate** - Below 80%
-3. **Missing Assignments** - More than 3
-4. **Grade Performance** - Recent failing grades (< 60%)
-
-Risk scoring:
-- **High Risk** (Score ≥ 5): Immediate intervention needed
-- **Medium Risk** (Score ≥ 3): Monitor closely
-- **Low Risk** (Score ≥ 1): Watch for changes
-- **No Risk** (Score < 1): Performing well
-
-### Dashboard Views
-- **Dashboard**: Overview of KPIs and risk distribution
-- **At-Risk Students**: Detailed list of flagged students
-- **Performance Metrics**: Individual student analytics
-
-## Development
-
-### Code Standards
-- **Python**: PEP 8 style guide
-- **JavaScript/TypeScript**: ESLint + Prettier
-- **Git**: Conventional commits
-
-### Running Tests
-
-Backend:
-```bash
+# Or manual setup
 cd backend
-python -m pytest
+python -m pip install -r requirements.txt
+python run.py
+
+cd ../frontend
+npm install
+npm start
 ```
 
-Frontend:
-```bash
-cd frontend
-npm test
-```
+Open:
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:5000
 
-### Building for Production
+### ✅ Repository Status
+This project is structured as a complete academic analytics and dashboard repository, ready for local execution, classroom use, and presentation.
 
-Backend:
-```bash
-gunicorn -w 4 -b 0.0.0.0:5000 app:app
-```
+### 📜 License
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
 
 Frontend:
 ```bash
