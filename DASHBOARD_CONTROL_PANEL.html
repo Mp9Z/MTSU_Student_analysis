@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTSU Student Analytics Dashboard - Control Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .status-card {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .status-card:hover {
+            border-color: #667eea;
+            background: #f0f3ff;
+        }
+
+        .status-card .icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .status-card .label {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .status-card .value {
+            color: #333;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .status-card.status-good {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .status-card.status-good .value {
+            color: #10b981;
+        }
+
+        .status-card.status-warning {
+            border-color: #f59e0b;
+            background: #fffbf0;
+        }
+
+        .status-card.status-warning .value {
+            color: #f59e0b;
+        }
+
+        .status-card.status-error {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .status-card.status-error .value {
+            color: #ef4444;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f0f3ff;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecff;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .info-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .info-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .info-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .info-section li {
+            color: #666;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-section li:last-child {
+            border-bottom: none;
+        }
+
+        .info-section li:before {
+            content: "→";
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        .code-block code {
+            color: #ce9178;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .loader {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-error {
+            background: #fee2e2;
+            color: #7f1d1d;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .content {
+                padding: 25px 20px;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 MTSU Student Analytics Dashboard</h1>
+            <p>Data-Driven Performance Tracking System</p>
+        </div>
+
+        <div class="content">
+            <!-- Status Section -->
+            <div class="status-grid">
+                <div class="status-card status-good">
+                    <div class="icon">📊</div>
+                    <div class="label">Data</div>
+                    <div class="value">235 Students</div>
+                </div>
+                <div class="status-card status-good">
+                    <div class="icon">🗄️</div>
+                    <div class="label">Database</div>
+                    <div class="value">PostgreSQL</div>
+                </div>
+                <div class="status-card status-warning">
+                    <div class="icon">⚙️</div>
+                    <div class="label">Status</div>
+                    <div class="value">Ready to Start</div>
+                </div>
+            </div>
+
+            <!-- Quick Start Section -->
+            <div class="button-group">
+                <a href="#" onclick="openDashboard(); return false;" class="btn btn-primary">
+                    <span>🚀</span>
+                    <span>Open Dashboard</span>
+                </a>
+                <a href="#" onclick="openBackendAPI(); return false;" class="btn btn-secondary">
+                    <span>🔧</span>
+                    <span>Backend API</span>
+                </a>
+                <a href="#" onclick="openDocumentation(); return false;" class="btn btn-secondary">
+                    <span>📖</span>
+                    <span>Documentation</span>
+                </a>
+            </div>
+
+            <!-- Setup Instructions -->
+            <div class="info-section">
+                <h2>✨ Quick Start (Windows)</h2>
+                <p style="color: #666; margin-bottom: 15px;">Follow these steps to get your dashboard running:</p>
+                <ol style="list-style: decimal; color: #666; padding-left: 25px; line-height: 1.8;">
+                    <li>Download <strong>START_DASHBOARD.bat</strong> file from the project root</li>
+                    <li>Double-click <strong>START_DASHBOARD.bat</strong> to start everything automatically</li>
+                    <li>Wait for "Dashboard should open automatically..." message</li>
+                    <li>Your browser will open at <strong>http://localhost:3000</strong></li>
+                    <li>Keep the command windows running in the background</li>
+                    <li>Explore the dashboard with your 235 students data!</li>
+                </ol>
+            </div>
+
+            <!-- Features Section -->
+            <div class="info-section">
+                <h2>🎯 Dashboard Features</h2>
+                <ul>
+                    <li>📈 <strong>Performance Analytics:</strong> View student performance distribution and trends</li>
+                    <li>⚠️ <strong>Risk Assessment:</strong> Identify students needing intervention (High/Medium/Low risk)</li>
+                    <li>🎓 <strong>Grade Distribution:</strong> Visualize grades across the student body</li>
+                    <li>📊 <strong>Marks Breakdown:</strong> See average marks by component (Quiz, Assignment, Midterm, Final)</li>
+                    <li>🔍 <strong>Detailed Student View:</strong> Access complete academic metrics for each student</li>
+                    <li>📋 <strong>KPI Dashboard:</strong> Track key performance indicators in real-time</li>
+                </ul>
+            </div>
+
+            <!-- API Endpoints Section -->
+            <div class="info-section">
+                <h2>🔌 API Endpoints (Backend)</h2>
+                <p style="color: #666; margin-bottom: 15px;">Base URL: <code style="background: #e9ecef; padding: 2px 6px; border-radius: 3px;">http://localhost:5000/api</code></p>
+                <ul>
+                    <li><strong>GET /dashboard/kpis</strong> - Key performance indicators</li>
+                    <li><strong>GET /analytics/performance-distribution</strong> - Performance levels</li>
+                    <li><strong>GET /analytics/risk-distribution</strong> - Risk assessment breakdown</li>
+                    <li><strong>GET /analytics/students-by-performance</strong> - Filter by performance level</li>
+                    <li><strong>GET /analytics/at-risk-students-enhanced</strong> - At-risk students with details</li>
+                    <li><strong>GET /analytics/top-performers</strong> - Top performing students</li>
+                </ul>
+            </div>
+
+            <!-- Troubleshooting Section -->
+            <div class="info-section">
+                <h2>🔧 Troubleshooting</h2>
+                <ul>
+                    <li>
+                        <strong>Dashboard doesn't open?</strong>
+                        <br>→ Try manually opening <a href="http://localhost:3000" target="_blank">http://localhost:3000</a>
+                        <br>→ Check if both backend and frontend windows are running
+                    </li>
+                    <li>
+                        <strong>Backend connection error?</strong>
+                        <br>→ Make sure PostgreSQL is running
+                        <br>→ Check Backend window for error messages
+                    </li>
+                    <li>
+                        <strong>Port already in use?</strong>
+                        <br>→ Close existing Node/Flask processes
+                        <br>→ Or modify ports in the configuration
+                    </li>
+                    <li>
+                        <strong>Database not found?</strong>
+                        <br>→ The START_DASHBOARD.bat will create it automatically
+                        <br>→ Or run: <code style="background: #e9ecef; padding: 2px 6px;">psql -U postgres -c "CREATE DATABASE mtsu_student_analytics;"</code>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Project Info -->
+            <div class="info-section">
+                <h2>ℹ️ Project Information</h2>
+                <ul>
+                    <li><strong>Backend:</strong> Python Flask + PostgreSQL + SQLAlchemy</li>
+                    <li><strong>Frontend:</strong> React + TypeScript + Tailwind CSS + Recharts</li>
+                    <li><strong>Data Source:</strong> University_Results.xls (235 students)</li>
+                    <li><strong>Repository:</strong> <a href="https://github.com/Mp9Z/MTSU_Student_analysis" target="_blank">GitHub - MTSU Student Analysis</a></li>
+                    <li><strong>Version:</strong> 1.0 - Production Ready</li>
+                </ul>
+            </div>
+
+            <!-- Server Status Check -->
+            <div class="info-section">
+                <h2>📡 Server Status</h2>
+                <div id="status-check" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 15px;">
+                    <div>
+                        <strong>Frontend Status:</strong>
+                        <div id="frontend-status" style="color: #f59e0b; margin-top: 8px;">
+                            <span class="loader"></span> Checking...
+                        </div>
+                    </div>
+                    <div>
+                        <strong>Backend Status:</strong>
+                        <div id="backend-status" style="color: #f59e0b; margin-top: 8px;">
+                            <span class="loader"></span> Checking...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>💡 <strong>Tip:</strong> Keep this page open for quick access to all your dashboard tools and documentation</p>
+            <p style="margin-top: 10px; font-size: 14px; color: #999;">MTSU Student Analytics Dashboard v1.0 | Last Updated: August 2026</p>
+        </div>
+    </div>
+
+    <script>
+        // Check server status on page load
+        window.addEventListener('load', function() {
+            checkServerStatus();
+        });
+
+        function checkServerStatus() {
+            // Check Frontend
+            fetch('http://localhost:3000', { method: 'HEAD', mode: 'no-cors' })
+                .then(() => {
+                    document.getElementById('frontend-status').innerHTML = '✓ Running <span class="badge badge-success">OK</span>';
+                    document.getElementById('frontend-status').style.color = '#10b981';
+                })
+                .catch(() => {
+                    document.getElementById('frontend-status').innerHTML = '✗ Not Running <span class="badge badge-error">OFFLINE</span>';
+                    document.getElementById('frontend-status').style.color = '#ef4444';
+                });
+
+            // Check Backend
+            fetch('http://localhost:5000/api/health', { method: 'GET' })
+                .then(response => {
+                    if (response.ok) {
+                        document.getElementById('backend-status').innerHTML = '✓ Running <span class="badge badge-success">OK</span>';
+                        document.getElementById('backend-status').style.color = '#10b981';
+                    } else {
+                        throw new Error('Backend error');
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('backend-status').innerHTML = '✗ Not Running <span class="badge badge-error">OFFLINE</span>';
+                    document.getElementById('backend-status').style.color = '#ef4444';
+                });
+        }
+
+        function openDashboard() {
+            window.open('http://localhost:3000', '_blank');
+        }
+
+        function openBackendAPI() {
+            window.open('http://localhost:5000/api/health', '_blank');
+        }
+
+        function openDocumentation() {
+            alert('Documentation:\n\n' +
+                '📄 QUICK_START.md - Fast setup guide\n' +
+                '🗄️ POSTGRESQL_SETUP.md - Database setup\n' +
+                '📖 README.md - Full documentation\n' +
+                '⚙️ DEVELOPMENT.md - Development guide\n' +
+                '🚀 DEPLOYMENT.md - Production deployment\n\n' +
+                'These files are in your project root directory.');
+        }
+
+        // Refresh status every 5 seconds
+        setInterval(checkServerStatus, 5000);
+    </script>
+</body>
+</html>
