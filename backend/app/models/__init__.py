@@ -8,14 +8,27 @@ class Student(db.Model):
     
     id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     student_id = db.Column(db.String(50), unique=True, nullable=False, index=True)
+    roll_no = db.Column(db.String(50), unique=True, nullable=True)
     first_name = db.Column(db.String(100), nullable=False)
     last_name = db.Column(db.String(100), nullable=False)
-    email = db.Column(db.String(120), unique=True, nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=True)
     major = db.Column(db.String(100))
     gpa = db.Column(db.Float, default=0.0)
     enrollment_date = db.Column(db.DateTime, default=datetime.utcnow)
     is_active = db.Column(db.Boolean, default=True)
     risk_level = db.Column(db.String(20), default='none')  # none, low, medium, high
+    
+    # Academic Performance Fields
+    quiz_marks = db.Column(db.Float, nullable=True)  # Out of 15
+    assignment_marks = db.Column(db.Float, nullable=True)  # Out of 15
+    mid_term_marks = db.Column(db.Float, nullable=True)  # Out of 45
+    sessional_total = db.Column(db.Float, nullable=True)  # Out of 75
+    final_exam_marks = db.Column(db.Float, nullable=True)  # Out of 75
+    total_marks = db.Column(db.Float, nullable=True)  # Out of 150
+    percentage = db.Column(db.Float, nullable=True)
+    letter_grade = db.Column(db.String(3), nullable=True)  # A, B+, B, C, F, etc.
+    grade_point = db.Column(db.Float, nullable=True)  # GP value
+    performance_level = db.Column(db.String(20), default='average')  # excellent, good, average, poor
     
     # Relationships
     enrollments = db.relationship('Enrollment', backref='student', lazy=True, cascade='all, delete-orphan')

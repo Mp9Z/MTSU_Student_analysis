@@ -223,6 +223,190 @@ def calculate_risk():
     
     return jsonify(result), 200
 
+# ==================== ANALYTICS & PERFORMANCE ====================
+@api_bp.route('/analytics/performance-distribution', methods=['GET'])
+def get_performance_distribution():
+    """Get distribution of students by performance level"""
+    excellent = db.session.query(func.count(Student.id)).filter(Student.performance_level == 'excellent').scalar() or 0
+    good = db.session.query(func.count(Student.id)).filter(Student.performance_level == 'good').scalar() or 0
+    average = db.session.query(func.count(Student.id)).filter(Student.performance_level == 'average').scalar() or 0
+    poor = db.session.query(func.count(Student.id)).filter(Student.performance_level == 'poor').scalar() or 0
+    
+    return jsonify({
+        'excellent': excellent,
+        'good': good,
+        'average': average,
+        'poor': poor,
+        'total': excellent + good + average + poor
+    }), 200
+
+@api_bp.route('/analytics/risk-distribution', methods=['GET'])
+def get_risk_distribution():
+    """Get distribution of students by risk level"""
+    high = db.session.query(func.count(Student.id)).filter(Student.risk_level == 'high').scalar() or 0
+    medium = db.session.query(func.count(Student.id)).filter(Student.risk_level == 'medium').scalar() or 0
+    low = db.session.query(func.count(Student.id)).filter(Student.risk_level == 'low').scalar() or 0
+    none = db.session.query(func.count(Student.id)).filter(Student.risk_level == 'none').scalar() or 0
+    
+    return jsonify({
+        'high': high,
+        'medium': medium,
+        'low': low,
+        'none': none,
+        'total': high + medium + low + none
+    }), 200
+
+@api_bp.route('/analytics/performance-metrics', methods=['GET'])
+def get_performance_metrics():
+    """Get overall performance metrics"""
+    total_students = db.session.query(func.count(Student.id)).scalar() or 0
+    avg_percentage = db.session.query(func.avg(Student.percentage)).scalar() or 0
+    avg_gpa = db.session.query(func.avg(Student.grade_point)).scalar() or 0
+    avg_final = db.session.query(func.avg(Student.final_exam_marks)).scalar() or 0
+    avg_sessional = db.session.query(func.avg(Student.sessional_total)).scalar() or 0
+    
+    # Grade distribution
+    grade_a = db.session.query(func.count(Student.id)).filter(Student.letter_grade == 'A').scalar() or 0
+    grade_b_plus = db.session.query(func.count(Student.id)).filter(Student.letter_grade == 'B+').scalar() or 0
+    grade_b = db.session.query(func.count(Student.id)).filter(Student.letter_grade == 'B').scalar() or 0
+    grade_c = db.session.query(func.count(Student.id)).filter(Student.letter_grade == 'C').scalar() or 0
+    grade_f = db.session.query(func.count(Student.id)).filter(Student.letter_grade == 'F').scalar() or 0
+    
+    return jsonify({
+        'total_students': total_students,
+        'average_percentage': round(avg_percentage, 2),
+        'average_gpa': round(avg_gpa, 2),
+        'average_final_marks': round(avg_final, 2),
+        'average_sessional_marks': round(avg_sessional, 2),
+        'grade_distribution': {
+            'A': grade_a,
+            'B+': grade_b_plus,
+            'B': grade_b,
+            'C': grade_c,
+            'F': grade_f
+        }
+    }), 200
+
+@api_bp.route('/analytics/students-by-performance', methods=['GET'])
+def get_students_by_performance():
+    """Get students filtered by performance level"""
+    performance_level = request.args.get('level', 'average')  # excellent, good, average, poor
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', 20, type=int)
+    
+    query = Student.query.filter_by(performance_level=performance_level).order_by(Student.percentage.desc())
+    paginated = query.paginate(page=page, per_page=per_page)
+    
+    students = []
+    for s in paginated.items:
+        students.append({
+            'id': s.id,
+            'roll_no': s.roll_no,
+            'student_id': s.student_id,
+            'name': f"{s.first_name} {s.last_name}",
+            'percentage': s.percentage,
+            'letter_grade': s.letter_grade,
+            'gpa': s.grade_point,
+            'sessional_total': s.sessional_total,
+            'final_exam': s.final_exam_marks,
+            'performance_level': s.performance_level,
+            'risk_level': s.risk_level
+        })
+    
+    return jsonify({
+        'data': students,
+        'total': paginated.total,
+        'pages': paginated.pages,
+        'current_page': page
+    }), 200
+
+@api_bp.route('/analytics/at-risk-students-enhanced', methods=['GET'])
+def get_at_risk_students_enhanced():
+    """Get at-risk students with enhanced details"""
+    risk_level = request.args.get('level', 'high')  # high, medium, low
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', 20, type=int)
+    
+    query = Student.query.filter_by(risk_level=risk_level).order_by(Student.percentage.asc())
+    paginated = query.paginate(page=page, per_page=per_page)
+    
+    students = []
+    for s in paginated.items:
+        risk_factors = []
+        
+        if s.percentage and s.percentage < 50:
+            risk_factors.append("Low overall performance")
+        if s.grade_point and s.grade_point < 2.0:
+            risk_factors.append("Low GPA")
+        if s.final_exam_marks and s.final_exam_marks < 30:
+            risk_factors.append("Poor final exam performance")
+        if s.sessional_total and s.sessional_total < 30:
+            risk_factors.append("Low sessional marks")
+        if s.assignment_marks and s.assignment_marks < 7:
+            risk_factors.append("Low assignment performance")
+        
+        students.append({
+            'id': s.id,
+            'roll_no': s.roll_no,
+            'student_id': s.student_id,
+            'name': f"{s.first_name} {s.last_name}",
+            'percentage': s.percentage,
+            'letter_grade': s.letter_grade,
+            'gpa': s.grade_point,
+            'sessional_total': s.sessional_total,
+            'final_exam': s.final_exam_marks,
+            'quiz_marks': s.quiz_marks,
+            'assignment_marks': s.assignment_marks,
+            'mid_term_marks': s.mid_term_marks,
+            'performance_level': s.performance_level,
+            'risk_level': s.risk_level,
+            'risk_factors': risk_factors
+        })
+    
+    return jsonify({
+        'data': students,
+        'total': paginated.total,
+        'pages': paginated.pages,
+        'current_page': page
+    }), 200
+
+@api_bp.route('/analytics/top-performers', methods=['GET'])
+def get_top_performers():
+    """Get top performing students"""
+    limit = request.args.get('limit', 10, type=int)
+    
+    top_students = Student.query.order_by(Student.percentage.desc()).limit(limit).all()
+    
+    students = []
+    for s in top_students:
+        students.append({
+            'id': s.id,
+            'roll_no': s.roll_no,
+            'student_id': s.student_id,
+            'name': f"{s.first_name} {s.last_name}",
+            'percentage': s.percentage,
+            'letter_grade': s.letter_grade,
+            'gpa': s.grade_point,
+            'performance_level': s.performance_level
+        })
+    
+    return jsonify({'data': students}), 200
+
+@api_bp.route('/analytics/marks-breakdown', methods=['GET'])
+def get_marks_breakdown():
+    """Get breakdown of average marks by component"""
+    avg_quiz = db.session.query(func.avg(Student.quiz_marks)).scalar() or 0
+    avg_assignment = db.session.query(func.avg(Student.assignment_marks)).scalar() or 0
+    avg_mid_term = db.session.query(func.avg(Student.mid_term_marks)).scalar() or 0
+    avg_final = db.session.query(func.avg(Student.final_exam_marks)).scalar() or 0
+    
+    return jsonify({
+        'quiz': {'average': round(avg_quiz, 2), 'max': 15},
+        'assignment': {'average': round(avg_assignment, 2), 'max': 15},
+        'mid_term': {'average': round(avg_mid_term, 2), 'max': 45},
+        'final_exam': {'average': round(avg_final, 2), 'max': 75}
+    }), 200
+
 @api_bp.route('/health', methods=['GET'])
 def health_check():
     """Health check endpoint"""
